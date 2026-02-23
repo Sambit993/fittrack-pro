@@ -1,0 +1,703 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="auth-overlay">
+    <div class="auth-card">
+        <h2><i class="fas fa-leaf"></i> FitTrack Pro</h2>
+        <div id="auth-forms">
+            <input type="text" id="auth-name" class="input-field" placeholder="Full Name" style="display:none;">
+            <input type="email" id="auth-email" class="input-field" placeholder="Email Address" required>
+            <input type="password" id="auth-pass" class="input-field" placeholder="Password" required>
+            <button class="btn" id="auth-btn" onclick="handleAuth()">Login</button>
+        </div>
+        <p class="toggle-auth" onclick="toggleAuthMode()" id="auth-toggle-text">Don't have an account? Register</p>
+    </div>
+</div>
+
+<div class="app-container">
+    <header>
+        <h1 id="header-title">Dashboard</h1>
+    </header>
+
+    <main id="dashboard" class="section active">
+        <div class="grid-2">
+            <div class="stat-card">
+                <i class="fas fa-shoe-prints"></i>
+                <h3 id="step-display">0</h3>
+                <p>Steps Today</p>
+                <input type="number" id="manual-steps" placeholder="Add steps" class="input-field mt-10" style="font-size: 0.8rem; padding: 5px;">
+                <button class="btn" style="padding: 5px; font-size: 0.8rem; margin-top: 5px;" onclick="addSteps()">Add</button>
+                <button class="btn btn-danger mt-10" onclick="resetDailyStats()">
+            <i class="fas fa-sync-alt"></i> Reset Daily Stats
+        </button>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-fire-alt"></i>
+                <h3 id="cal-burned-display">0</h3>
+                <p>Kcal Burned</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-tint text-blue"></i> Water Tracker</h3>
+            <div class="water-controls">
+                <button class="water-btn" onclick="updateWater(-1)"><i class="fas fa-minus"></i></button>
+                <h2 class="text-blue"><span id="water-count">0</span> / 8</h2>
+                <button class="water-btn" onclick="updateWater(1)"><i class="fas fa-plus"></i></button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-calculator"></i> BMI Calculator</h3>
+            <button class="btn mt-10" onclick="calculateBMI()">Calculate BMI (Uses Profile)</button>
+            <p id="bmi-result" class="text-center mt-10 font-bold"></p>
+        </div>
+    </main>
+
+    <main id="workouts" class="section">
+        <div class="card">
+            <select id="workout-level" class="input-field" onchange="loadWorkouts()">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+            <button class="btn mt-10" id="timer-btn" onclick="toggleTimer()">Start 5 Min Workout</button>
+            <h2 id="timer-display" class="text-center mt-10" style="display:none; font-size: 2rem; color: var(--primary);">05:00</h2>
+        </div>
+        <div class="card" id="workout-list">
+            </div>
+    </main>
+
+    <main id="diet" class="section">
+        <div class="card text-center">
+            <h3>Suggested Daily Calories</h3>
+            <h2 id="calorie-target" class="text-primary mt-10">2000 kcal</h2>
+            <p class="text-sm text-light">Based on your profile & goals</p>
+            
+            <div class="mt-10">
+                <input type="number" id="calories-eaten" placeholder="Kcal eaten" class="input-field" style="width: 50%; display: inline-block;">
+                <button class="btn" style="width: 40%; display: inline-block;" onclick="logFood()">Log</button>
+            </div>
+            <p class="mt-10 font-bold">Total Eaten: <span id="eaten-display">0</span> kcal</p>
+        </div>
+
+        <div class="card">
+            <div class="flex-between">
+                <h3>Meal Plan</h3>
+                <select id="diet-pref" class="input-field" style="width: 120px; padding: 5px;" onchange="loadMealPlan()">
+                    <option value="veg">Veg</option>
+                    <option value="nonveg">Non-Veg</option>
+                </select>
+            </div>
+            <ul id="meal-list" class="mt-10 list-none">
+                </ul>
+        </div>
+    </main>
+
+    <main id="progress" class="section">
+        <div class="card">
+            <h3>Weight Tracking</h3>
+            <div class="flex-between mt-10">
+                <input type="number" id="new-weight" placeholder="Weight (kg)" class="input-field" style="width: 60%;">
+                <button class="btn" style="width: 35%;" onclick="logWeight()">Save</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Weekly Progress</h3>
+            <canvas id="weightChart" class="mt-10"></canvas>
+        </div>
+    </main>
+
+    <main id="profile" class="section">
+        <div class="card text-center">
+            <div class="profile-avatar"><i class="fas fa-user"></i></div>
+            <h3 id="profile-name">User Name</h3>
+            <p id="profile-email" class="text-sm text-light">email@test.com</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>Age</label>
+                <input type="number" id="prof-age" class="input-field">
+            </div>
+            <div class="input-group">
+                <label>Height (cm)</label>
+                <input type="number" id="prof-height" class="input-field">
+            </div>
+            <div class="input-group">
+                <label>Current Weight (kg)</label>
+                <input type="number" id="prof-weight" class="input-field">
+            </div>
+            <div class="input-group">
+                <label>Fitness Goal</label>
+                <select id="prof-goal" class="input-field">
+                    <option value="lose">Weight Loss</option>
+                    <option value="maintain">Maintain</option>
+                    <option value="gain">Muscle Gain</option>
+                </select>
+            </div>
+            <button class="btn mt-10" onclick="saveProfile()">Save Profile</button>
+            <button class="btn btn-danger mt-10" onclick="logout()">Logout</button>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('dashboard', this)">
+            <i class="fas fa-home"></i><span>Home</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('workouts', this)">
+            <i class="fas fa-dumbbell"></i><span>Workout</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('diet', this)">
+            <i class="fas fa-apple-alt"></i><span>Diet</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('progress', this)">
+            <i class="fas fa-chart-line"></i><span>Progress</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile', this)">
+            <i class="fas fa-user"></i><span>Profile</span>
+        </div>
+    </nav>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FitTrack Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #d1fae5;
+            --danger: #ef4444;
+            --bg-color: #f3f4f6;
+            --white: #ffffff;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --blue: #3b82f6;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-dark); overflow-x: hidden; }
+
+        /* Utilities */
+        .mt-10 { margin-top: 10px; }
+        .text-center { text-align: center; }
+        .text-sm { font-size: 0.85rem; }
+        .text-light { color: var(--text-light); }
+        .text-primary { color: var(--primary); }
+        .text-blue { color: var(--blue); }
+        .font-bold { font-weight: bold; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .list-none { list-style: none; }
+        .list-none li { padding: 10px 0; border-bottom: 1px solid #eee; }
+        .list-none li:last-child { border-bottom: none; }
+
+        .app-container {
+            max-width: 480px; margin: 0 auto; background-color: var(--bg-color);
+            min-height: 100vh; position: relative; padding-bottom: 70px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        header {
+            background-color: var(--primary); color: var(--white);
+            padding: 20px; text-align: center; border-radius: 0 0 20px 20px;
+            box-shadow: var(--shadow); position: sticky; top: 0; z-index: 10;
+        }
+
+        .section { display: none; padding: 20px; animation: fadeIn 0.4s ease forwards; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--white); border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: var(--shadow); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .stat-card { background: var(--white); border-radius: 16px; padding: 15px; text-align: center; box-shadow: var(--shadow); }
+        .stat-card i { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+
+        .btn {
+            background-color: var(--primary); color: var(--white); border: none;
+            padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; width: 100%; transition: var(--transition);
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-danger { background-color: var(--danger); }
+
+        .input-field {
+            width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;
+            font-size: 1rem; outline: none; margin-bottom: 10px;
+        }
+        .input-field:focus { border-color: var(--primary); }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 600; }
+
+        .water-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .water-btn { background: var(--secondary); color: var(--primary-dark); border: none; padding: 10px 15px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+
+        .workout-item { display: flex; align-items: center; gap: 15px; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .workout-img { width: 50px; height: 50px; background: var(--secondary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.2rem; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--white);
+            display: flex; justify-content: space-around; padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05); border-radius: 20px 20px 0 0; z-index: 100;
+        }
+        .nav-item { text-align: center; color: var(--text-light); cursor: pointer; flex: 1; transition: var(--transition); }
+        .nav-item i { font-size: 1.2rem; display: block; margin-bottom: 2px; }
+        .nav-item span { font-size: 0.7rem; font-weight: 600; }
+        .nav-item.active { color: var(--primary); transform: translateY(-3px); }
+
+        #auth-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary);
+            z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .auth-card { background: var(--white); padding: 30px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; }
+        .toggle-auth { color: var(--primary); margin-top: 15px; cursor: pointer; font-size: 0.9rem; font-weight: bold; }
+        .profile-avatar { width: 80px; height: 80px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--primary); margin: 0 auto 10px; }
+    </style>
+</head>
+<body>
+
+<div id="auth-overlay">
+    <div class="auth-card">
+        <h2><i class="fas fa-leaf"></i> FitTrack Pro</h2>
+        <div id="auth-forms">
+            <input type="text" id="auth-name" class="input-field" placeholder="Full Name" style="display:none;">
+            <input type="email" id="auth-email" class="input-field" placeholder="Email Address" required>
+            <input type="password" id="auth-pass" class="input-field" placeholder="Password" required>
+            <button class="btn" id="auth-btn" onclick="handleAuth()">Login</button>
+        </div>
+        <p class="toggle-auth" onclick="toggleAuthMode()" id="auth-toggle-text">Don't have an account? Register</p>
+    </div>
+</div>
+
+<div class="app-container">
+    <header>
+        <h1 id="header-title">Dashboard</h1>
+    </header>
+
+    <main id="dashboard" class="section active">
+        <div class="grid-2">
+            <div class="stat-card">
+                <i class="fas fa-shoe-prints"></i>
+                <h3 id="step-display">0</h3>
+                <p>Steps Today</p>
+                <input type="number" id="manual-steps" placeholder="Add steps" class="input-field mt-10" style="font-size: 0.8rem; padding: 5px;">
+                <button class="btn" style="padding: 5px; font-size: 0.8rem; margin-top: 5px;" onclick="addSteps()">Add</button>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-fire-alt"></i>
+                <h3 id="cal-burned-display">0</h3>
+                <p>Kcal Burned</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-tint text-blue"></i> Water Tracker</h3>
+            <div class="water-controls">
+                <button class="water-btn" onclick="updateWater(-1)"><i class="fas fa-minus"></i></button>
+                <h2 class="text-blue"><span id="water-count">0</span> / 8</h2>
+                <button class="water-btn" onclick="updateWater(1)"><i class="fas fa-plus"></i></button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-calculator"></i> BMI Calculator</h3>
+            <button class="btn mt-10" onclick="calculateBMI()">Calculate BMI (Uses Profile)</button>
+            <p id="bmi-result" class="text-center mt-10 font-bold"></p>
+        </div>
+
+        <button class="btn btn-danger mt-10" onclick="resetDailyStats()">
+            <i class="fas fa-sync-alt"></i> Reset Daily Stats
+        </button>
+    </main>
+
+    <main id="workouts" class="section">
+        <div class="card">
+            <select id="workout-level" class="input-field" onchange="loadWorkouts()">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+            </select>
+            <button class="btn mt-10" id="timer-btn" onclick="toggleTimer()">Start 5 Min Workout</button>
+            <h2 id="timer-display" class="text-center mt-10" style="display:none; font-size: 2rem; color: var(--primary);">05:00</h2>
+        </div>
+        <div class="card" id="workout-list">
+            </div>
+    </main>
+
+    <main id="diet" class="section">
+        <div class="card text-center">
+            <h3>Suggested Daily Calories</h3>
+            <h2 id="calorie-target" class="text-primary mt-10">2000 kcal</h2>
+            <p class="text-sm text-light">Based on your profile & goals</p>
+            
+            <div class="mt-10">
+                <input type="number" id="calories-eaten" placeholder="Kcal eaten" class="input-field" style="width: 50%; display: inline-block;">
+                <button class="btn" style="width: 40%; display: inline-block;" onclick="logFood()">Log</button>
+            </div>
+            <p class="mt-10 font-bold">Total Eaten: <span id="eaten-display">0</span> kcal</p>
+        </div>
+
+        <div class="card">
+            <div class="flex-between">
+                <h3>Meal Plan</h3>
+                <select id="diet-pref" class="input-field" style="width: 120px; padding: 5px;" onchange="loadMealPlan()">
+                    <option value="veg">Veg</option>
+                    <option value="nonveg">Non-Veg</option>
+                </select>
+            </div>
+            <ul id="meal-list" class="mt-10 list-none">
+                </ul>
+        </div>
+    </main>
+
+    <main id="progress" class="section">
+        <div class="card">
+            <h3>Weight Tracking</h3>
+            <div class="flex-between mt-10">
+                <input type="number" id="new-weight" placeholder="Weight (kg)" class="input-field" style="width: 60%;">
+                <button class="btn" style="width: 35%;" onclick="logWeight()">Save</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Weekly Progress</h3>
+            <canvas id="weightChart" class="mt-10"></canvas>
+        </div>
+    </main>
+
+    <main id="profile" class="section">
+        <div class="card text-center">
+            <div class="profile-avatar"><i class="fas fa-user"></i></div>
+            <h3 id="profile-name">User Name</h3>
+            <p id="profile-email" class="text-sm text-light">email@test.com</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>Age</label>
+                <input type="number" id="prof-age" class="input-field">
+            </div>
+            <div class="input-group">
+                <label>Height (cm)</label>
+                <input type="number" id="prof-height" class="input-field">
+            </div>
+            <div class="input-group">
+                <label>Current Weight (kg)</label>
+                <input type="number" id="prof-weight" class="input-field">
+            </div>
+            <div class="input-group">
+                <label>Fitness Goal</label>
+                <select id="prof-goal" class="input-field">
+                    <option value="lose">Weight Loss</option>
+                    <option value="maintain">Maintain</option>
+                    <option value="gain">Muscle Gain</option>
+                </select>
+            </div>
+            <button class="btn mt-10" onclick="saveProfile()">Save Profile</button>
+            <button class="btn btn-danger mt-10" onclick="logout()">Logout</button>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('dashboard', this)">
+            <i class="fas fa-home"></i><span>Home</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('workouts', this)">
+            <i class="fas fa-dumbbell"></i><span>Workout</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('diet', this)">
+            <i class="fas fa-apple-alt"></i><span>Diet</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('progress', this)">
+            <i class="fas fa-chart-line"></i><span>Progress</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile', this)">
+            <i class="fas fa-user"></i><span>Profile</span>
+        </div>
+    </nav>
+</div>
+
+<script>
+    // --- STATE MANAGEMENT ---
+    let currentUser = null;
+    let userData = {};
+    let isLoginMode = true;
+
+    // --- 1. AUTHENTICATION MODULE ---
+    function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        document.getElementById('auth-name').style.display = isLoginMode ? 'none' : 'block';
+        document.getElementById('auth-btn').innerText = isLoginMode ? 'Login' : 'Register';
+        document.getElementById('auth-toggle-text').innerText = isLoginMode ? "Don't have an account? Register" : "Already have an account? Login";
+    }
+
+    function handleAuth() {
+        const email = document.getElementById('auth-email').value;
+        const pass = document.getElementById('auth-pass').value;
+        const name = document.getElementById('auth-name').value;
+
+        if (!email || !pass || (!isLoginMode && !name)) return alert("Fill all fields");
+
+        if (isLoginMode) {
+            const stored = JSON.parse(localStorage.getItem(`user_${email}`));
+            if (stored && stored.pass === pass) {
+                currentUser = email;
+                userData = stored;
+                loginSuccess();
+            } else alert("Invalid credentials");
+        } else {
+            if (localStorage.getItem(`user_${email}`)) return alert("User exists!");
+            userData = { email, pass, name, steps: 0, water: 0, caloriesEaten: 0, weightHistory: [], profile: { age: 25, height: 170, weight: 70, goal: 'maintain' } };
+            localStorage.setItem(`user_${email}`, JSON.stringify(userData));
+            currentUser = email;
+            loginSuccess();
+        }
+    }
+
+    function loginSuccess() {
+        localStorage.setItem('activeUser', currentUser);
+        document.getElementById('auth-overlay').style.display = 'none';
+        refreshUI();
+    }
+
+    function logout() {
+        localStorage.removeItem('activeUser');
+        location.reload();
+    }
+
+    // Check session on load
+    window.onload = () => {
+        const active = localStorage.getItem('activeUser');
+        if (active) {
+            currentUser = active;
+            userData = JSON.parse(localStorage.getItem(`user_${active}`));
+            document.getElementById('auth-overlay').style.display = 'none';
+            refreshUI();
+        }
+    };
+
+    function saveData() {
+        localStorage.setItem(`user_${currentUser}`, JSON.stringify(userData));
+        refreshUI();
+    }
+
+    // --- NAVIGATION ---
+    function switchTab(tabId, element) {
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+
+        const titles = { 'dashboard': 'Dashboard', 'workouts': 'Workouts', 'diet': 'Diet Planner', 'progress': 'Progress', 'profile': 'Profile' };
+        document.getElementById('header-title').innerText = titles[tabId];
+        
+        if(tabId === 'progress') renderChart(); 
+        if(tabId === 'workouts') loadWorkouts();
+    }
+
+    // --- 2. DASHBOARD MODULE ---
+    function addSteps() {
+        const steps = parseInt(document.getElementById('manual-steps').value) || 0;
+        userData.steps += steps;
+        document.getElementById('manual-steps').value = '';
+        saveData();
+    }
+
+    function updateWater(amount) {
+        userData.water = Math.max(0, Math.min(15, userData.water + amount));
+        saveData();
+    }
+
+    function calculateBMI() {
+        const { weight, height } = userData.profile;
+        const hMeters = height / 100;
+        const bmi = (weight / (hMeters * hMeters)).toFixed(1);
+        let category = bmi < 18.5 ? "Underweight" : bmi < 24.9 ? "Normal" : bmi < 29.9 ? "Overweight" : "Obese";
+        document.getElementById('bmi-result').innerText = `BMI: ${bmi} (${category})`;
+    }
+
+    function resetDailyStats() {
+        const isConfirmed = confirm("Are you sure you want to reset your steps, water, and calories for today? Your weight history will not be affected.");
+        
+        if (isConfirmed) {
+            userData.steps = 0;
+            userData.water = 0;
+            userData.caloriesEaten = 0;
+            saveData(); 
+            alert("Daily stats have been reset to zero.");
+        }
+    }
+
+    // --- 3. WORKOUT MODULE ---
+    const workoutData = {
+        beginner: [{n: "Jumping Jacks", r: "3x15"}, {n: "Knee Pushups", r: "3x10"}, {n: "Squats", r: "3x12"}],
+        intermediate: [{n: "Burpees", r: "3x15"}, {n: "Standard Pushups", r: "3x15"}, {n: "Lunges", r: "3x20"}],
+        advanced: [{n: "Jump Squats", r: "4x20"}, {n: "Diamond Pushups", r: "4x15"}, {n: "Plank", r: "3x 1 min"}]
+    };
+
+    function loadWorkouts() {
+        const level = document.getElementById('workout-level').value;
+        const list = document.getElementById('workout-list');
+        list.innerHTML = workoutData[level].map(w => `
+            <div class="workout-item">
+                <div class="workout-img"><i class="fas fa-dumbbell"></i></div>
+                <div><h4>${w.n}</h4><p class="text-sm text-light">${w.r}</p></div>
+            </div>
+        `).join('');
+    }
+
+    let timerInt, timeLeft = 300, isTimerRunning = false;
+    function toggleTimer() {
+        const btn = document.getElementById('timer-btn');
+        const display = document.getElementById('timer-display');
+        
+        if (!isTimerRunning) {
+            isTimerRunning = true;
+            btn.innerText = "Stop Workout";
+            btn.classList.add('btn-danger');
+            display.style.display = 'block';
+            
+            timerInt = setInterval(() => {
+                timeLeft--;
+                const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+                const s = String(timeLeft%60).padStart(2,'0');
+                display.innerText = `${m}:${s}`;
+                if(timeLeft <= 0) { toggleTimer(); alert("Workout Complete!"); timeLeft = 300; }
+            }, 1000);
+        } else {
+            isTimerRunning = false;
+            clearInterval(timerInt);
+            btn.innerText = "Start 5 Min Workout";
+            btn.classList.remove('btn-danger');
+            display.style.display = 'none';
+            timeLeft = 300; 
+        }
+    }
+
+    // --- 4. DIET PLANNER MODULE ---
+    function updateDietCalc() {
+        if (!userData.profile) return;
+        const { weight, height, age, goal } = userData.profile;
+        let bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5; 
+        let tdee = bmr * 1.2; 
+        
+        if(goal === 'lose') tdee -= 500;
+        if(goal === 'gain') tdee += 500;
+        
+        document.getElementById('calorie-target').innerText = `${Math.round(tdee)} kcal`;
+        loadMealPlan();
+    }
+
+    function logFood() {
+        const cal = parseInt(document.getElementById('calories-eaten').value) || 0;
+        userData.caloriesEaten += cal;
+        document.getElementById('calories-eaten').value = '';
+        saveData();
+    }
+
+    function loadMealPlan() {
+        const pref = document.getElementById('diet-pref').value;
+        const meals = pref === 'veg' 
+            ? ['Oatmeal & Almonds', 'Quinoa Salad & Paneer', 'Lentil Soup'] 
+            : ['Eggs & Toast', 'Chicken Breast & Rice', 'Grilled Fish & Veggies'];
+        
+        document.getElementById('meal-list').innerHTML = `
+            <li><strong>Breakfast:</strong> ${meals[0]}</li>
+            <li><strong>Lunch:</strong> ${meals[1]}</li>
+            <li><strong>Dinner:</strong> ${meals[2]}</li>
+        `;
+    }
+
+    // --- 5. PROGRESS TRACKER MODULE ---
+    let chartInstance = null;
+    function logWeight() {
+        const w = parseFloat(document.getElementById('new-weight').value);
+        if(w) {
+            const date = new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+            userData.weightHistory.push({ date, weight: w });
+            userData.profile.weight = w; 
+            document.getElementById('new-weight').value = '';
+            saveData();
+            renderChart();
+        }
+    }
+
+    function renderChart() {
+        const ctx = document.getElementById('weightChart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+        
+        const history = userData.weightHistory.slice(-7);
+        const labels = history.length ? history.map(h => h.date) : ['No Data'];
+        const data = history.length ? history.map(h => h.weight) : [userData.profile.weight];
+
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: data,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderWidth: 2, fill: true, tension: 0.3
+                }]
+            },
+            options: { scales: { y: { beginAtZero: false } } }
+        });
+    }
+
+    // --- 6. PROFILE MODULE ---
+    function saveProfile() {
+        userData.profile.age = parseInt(document.getElementById('prof-age').value);
+        userData.profile.height = parseInt(document.getElementById('prof-height').value);
+        userData.profile.weight = parseFloat(document.getElementById('prof-weight').value);
+        userData.profile.goal = document.getElementById('prof-goal').value;
+        saveData();
+        alert("Profile Updated!");
+    }
+
+    // --- UI REFRESH ---
+    function refreshUI() {
+        if(!userData) return;
+        
+        // Dashboard
+        document.getElementById('step-display').innerText = userData.steps;
+        document.getElementById('cal-burned-display').innerText = Math.round(userData.steps * 0.04); 
+        document.getElementById('water-count').innerText = userData.water;
+        
+        // Diet
+        document.getElementById('eaten-display').innerText = userData.caloriesEaten;
+        updateDietCalc();
+
+        // Profile
+        document.getElementById('profile-name').innerText = userData.name;
+        document.getElementById('profile-email').innerText = userData.email;
+        document.getElementById('prof-age').value = userData.profile.age;
+        document.getElementById('prof-height').value = userData.profile.height;
+        document.getElementById('prof-weight').value = userData.profile.weight;
+        document.getElementById('prof-goal').value = userData.profile.goal;
+    }
+</script>
+</body>
+</html>
